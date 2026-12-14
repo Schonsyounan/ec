@@ -47,8 +47,7 @@ export default async function handler(req, res) {
     const params = {
       mode: "payment",
       locale: "ja",
-      // カード / PayPay（PayPayはStripeダッシュボードで有効化が必要）
-      payment_method_types: ["card", "paypay"],
+      // 決済手段はStripeダッシュボードの設定に従う（カード有効、PayPayは審査・有効化後に表示）
       line_items: lines.map((l) => ({
         quantity: l.quantity,
         price_data: {
@@ -94,7 +93,7 @@ export default async function handler(req, res) {
       console.error("Stripe API error:", JSON.stringify(data));
       return res.status(502).json({
         error:
-          "決済ページを作成できませんでした。PayPayがStripeで有効化されているか確認してください。",
+          "決済ページを作成できませんでした。時間をおいて再度お試しください。",
       });
     }
 
