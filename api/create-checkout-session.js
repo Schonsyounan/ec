@@ -47,14 +47,8 @@ export default async function handler(req, res) {
     const params = {
       mode: "payment",
       locale: "ja",
-      // カード / PayPay / コンビニ払い（Stripe ダッシュボードで有効化が必要）
-      payment_method_types: ["card", "paypay", "konbini"],
-      payment_method_options: {
-        konbini: {
-          // コンビニでの支払い期限（日数）。期限を過ぎると注文は自動で失効します
-          expires_after_days: 3,
-        },
-      },
+      // カード / PayPay（PayPayはStripeダッシュボードで有効化が必要）
+      payment_method_types: ["card", "paypay"],
       line_items: lines.map((l) => ({
         quantity: l.quantity,
         price_data: {
@@ -100,7 +94,7 @@ export default async function handler(req, res) {
       console.error("Stripe API error:", JSON.stringify(data));
       return res.status(502).json({
         error:
-          "決済ページを作成できませんでした。PayPay／コンビニ決済が Stripe で有効化されているか確認してください。",
+          "決済ページを作成できませんでした。PayPayがStripeで有効化されているか確認してください。",
       });
     }
 
