@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Schön! 管理画面（商品投稿）</title>
+<style>
+:root{--cream:#f7f0df;--paper:#eee0bd;--sand:#c49a60;--brown:#6e4a2b;--deep:#2f2419;--line:rgba(110,74,43,.22);--white:#fffdf8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--cream);color:var(--deep);letter-spacing:.02em;line-height:1.7}
+.header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 5vw;background:rgba(247,240,223,.93);border-bottom:1px solid var(--line)}
+.logo{font-family:Georgia,serif;font-size:25px;font-weight:700;letter-spacing:-.04em}
+.header span{font-size:11px;letter-spacing:.16em;color:var(--brown)}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 5vw 90px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:32px;margin-bottom:8px}
+.lead{font-size:12px;color:#5e4934;margin-bottom:30px}
+.card{background:var(--white);border:1px solid var(--line);padding:26px;margin-bottom:24px}
+.card h2{font-size:12px;letter-spacing:.18em;color:var(--brown);margin-bottom:18px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+label{display:block;font-size:11px;color:#806e58;margin-bottom:6px;letter-spacing:.08em}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);background:rgba(255,253,248,.7);color:var(--deep);font:inherit;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(110,74,43,.55)}
+textarea{min-height:74px;resize:vertical}
+.btn{padding:13px 22px;border:1px solid var(--brown);background:var(--brown);color:#fff;cursor:pointer;font-size:11px;letter-spacing:.12em}
+.btn:hover{background:var(--deep)}
+.btn.sub{background:transparent;color:var(--brown)}
+.btn.sub:hover{background:var(--paper)}
+.btn.danger{background:transparent;border-color:#a33b2e;color:#a33b2e}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:8px 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:18px}
+.note{font-size:11px;color:#806e58;line-height:1.9}
+.status{display:none;padding:14px 18px;font-size:12px;margin-bottom:20px;border:1px solid var(--line);background:var(--paper)}
+.status.show{display:block}
+.status.error{background:#f6e3dd;border-color:rgba(163,59,46,.4);color:#7c2d21}
+.product-list{display:flex;flex-direction:column}
+.product-row{display:flex;align-items:center;gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.product-row:hover{background:rgba(238,224,189,.4)}
+.product-row.active{background:rgba(238,224,189,.65)}
+.product-row img{width:52px;height:58px;object-fit:cover;background:#fff}
+.product-row .name{font-size:13px}
+.product-row .meta{font-size:11px;color:#806e58}
+.badge{font-size:9px;letter-spacing:.14em;padding:4px 8px;border:1px solid var(--line);color:var(--brown)}
+.badge.off{color:#a33b2e;border-color:rgba(163,59,46,.4)}
+.dynamic-row{display:grid;gap:10px;margin-bottom:10px;align-items:end}
+.color-row{grid-template-columns:1fr 1.4fr auto auto}
+.size-row{grid-template-columns:1fr 1fr auto}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--deep)}
+.check input{width:18px;height:18px;accent-color:var(--brown)}
+@media(max-width:800px){.grid,.grid3{grid-template-columns:1fr}.color-row,.size-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <a class="logo" href="index.html" style="color:inherit;text-decoration:none">Schön!</a>
+  <span>ADMIN / 商品投稿</span>
+</header>
+
+<div class="wrap">
+  <h1>商品投稿</h1>
+  <p class="lead">ここで保存すると GitHub の products.json が更新され、Vercel が自動で再デプロイします（反映まで1分ほど）。トークンはこのブラウザの localStorage にだけ保存され、送信先は api.github.com のみです。</p>
+
+  <div class="status" id="status"></div>
+
+  <section class="card">
+    <h2>1. GitHub 接続設定</h2>
+    <div class="grid">
+      <div><label>GitHub ユーザー名 / Organization（owner）</label><input type="text" id="ghOwner" placeholder="例: schon-aus" autocomplete="off"></div>
+      <div><label>リポジトリ名（repo）</label><input type="text" id="ghRepo" placeholder="例: schon-store" autocomplete="off"></div>
+      <div><label>ブランチ</label><input type="text" id="ghBranch" placeholder="main" autocomplete="off"></div>
+      <div><label>Fine-grained PAT（Contents: Read and write）</label><input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off"></div>
+    </div>
+    <div class="row mt">
+      <button class="btn" onclick="connectAndLoad()">接続して商品を読み込む</button>
+      <button class="btn sub" onclick="forgetSettings()">保存した設定を消す</button>
+    </div>
+    <p class="note mt">PAT の発行手順は README.md の「管理画面用の GitHub PAT 発行手順」を参照してください。共有パソコンでは使用後に「保存した設定を消す」を押してください。</p>
+  </section>
+
+  <section class="card" id="listCard" style="display:none">
+    <h2>2. 商品一覧</h2>
+    <div class="product-list" id="productList"></div>
+    <div class="row mt">
+      <button class="btn" onclick="newProduct()">＋ 新しい商品を追加</button>
+    </div>
+  </section>
+
+  <section class="card" id="editCard" style="display:none">
+    <h2>3. 商品の編集</h2>
+    <div class="grid">
+      <div><label>商品名</label><input type="text" id="fName" placeholder="例: HANABO パーカー #6"></div>
+      <div><label>商品ID（半角英数字とハイフン。公開後は変更しない）</label><input type="text" id="fId" placeholder="例: hanabo-06-hoodie"></div>
+      <div><label>カテゴリ</label><select id="fCategory"></select></div>
+      <div><label>価格（円・税込）</label><input type="number" id="fPrice" min="1" step="1" placeholder="3500"></div>
+      <div><label>タグ（任意。例: NEW ARRIVAL）</label><input type="text" id="fTag" placeholder="NEW ARRIVAL"></div>
+      <div><label>公開状態</label>
+        <label class="check"><input type="checkbox" id="fPublished"> 公開する（チェックを外すと非公開）</label>
+      </div>
+    </div>
+    <div class="mt"><label>説明文</label><textarea id="fDescription" placeholder="商品の一言コピーや説明"></textarea></div>
+
+    <h2 class="mt" style="margin-top:28px">カラーと画像</h2>
+    <div id="colorRows"></div>
+    <button class="btn sub small" onclick="addColorRow()">＋ カラーを追加</button>
+    <p class="note mt">画像は「ファイルを選ぶ」からアップロードすると images/ フォルダに保存され、パスが自動で入ります。すでにリポジトリにある画像はパスを直接書いてもOKです。</p>
+
+    <h2 class="mt" style="margin-top:28px">サイズと在庫</h2>
+    <div id="sizeRows"></div>
+    <button class="btn sub small" onclick="addSizeRow()">＋ サイズを追加</button>
+    <p class="note mt">在庫はサイズ単位です（カラー共通）。売り切れたサイズは自動で SOLD OUT 表示になります。</p>
+
+    <div class="row mt" style="margin-top:30px">
+      <button class="btn" id="saveBtn" onclick="saveProduct()">保存して公開に反映する</button>
+      <button class="btn danger" id="deleteBtn" onclick="deleteProduct()">この商品を削除</button>
+    </div>
+  </section>
+
+  <section class="card" id="storeCard" style="display:none">
+    <h2>4. カテゴリ・送料の設定</h2>
+    <div class="grid">
+      <div><label>送料（円）</label><input type="number" id="fShipping" min="0" step="1"></div>
+      <div><label>送料無料になる購入金額（円。空欄 = 送料無料なし）</label><input type="number" id="fFreeThreshold" min="0" step="1" placeholder="例: 10000"></div>
+    </div>
+    <div class="grid3 mt">
+      <div><label>新しいカテゴリID（半角英数字とハイフン）</label><input type="text" id="newCatId" placeholder="例: cap"></div>
+      <div><label>カテゴリ名</label><input type="text" id="newCatLabel" placeholder="例: キャップ"></div>
+      <div><label>&nbsp;</label><button class="btn sub" onclick="addCategory()">カテゴリを追加</button></div>
+    </div>
+    <p class="note mt" id="categoryNote"></p>
+    <div class="row mt">
+      <button class="btn" onclick="saveStoreSettings()">送料・カテゴリを保存する</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let catalog = null;      // products.json 全体（未知のフィールドも保持して書き戻す）
+let catalogSha = null;   // GitHub 上の products.json の sha
+let editingId = null;    // 編集中の商品ID（新規は null）
+let dirtyCategories = false;
+
+function showStatus(message, isError = false) {
+  const el = $("status");
+  el.textContent = message;
+  el.className = "status show" + (isError ? " error" : "");
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function settings() {
+  return {
+    owner: $("ghOwner").value.trim(),
+    repo: $("ghRepo").value.trim(),
+    branch: $("ghBranch").value.trim() || "main",
+    token: $("ghToken").value.trim(),
+  };
+}
+function persistSettings() {
+  localStorage.setItem("schonAdminSettings", JSON.stringify(settings()));
+}
+function forgetSettings() {
+  localStorage.removeItem("schonAdminSettings");
+  $("ghToken").value = "";
+  showStatus("保存していた設定（トークン含む）をこのブラウザから消しました。");
+}
+(function restoreSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem("schonAdminSettings") || "{}");
+    if (s.owner) $("ghOwner").value = s.owner;
+    if (s.repo) $("ghRepo").value = s.repo;
+    if (s.branch) $("ghBranch").value = s.branch;
+    if (s.token) $("ghToken").value = s.token;
+  } catch {}
+})();
+
+async function gh(path, options = {}) {
+  const { token } = settings();
+  const res = await fetch(`https://api.github.com${path}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(`GitHub API エラー (${res.status}): ${data.message || "不明なエラー"}`);
+  }
+  return data;
+}
+const b64ToUtf8 = b64 => decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
+const utf8ToB64 = str => btoa(unescape(encodeURIComponent(str)));
+
+async function connectAndLoad() {
+  const s = settings();
+  if (!s.owner || !s.repo || !s.token) {
+    showStatus("owner / repo / PAT をすべて入力してください。", true);
+    return;
+  }
+  persistSettings();
+  try {
+    showStatus("GitHub から products.json を読み込んでいます…");
+    const file = await gh(`/repos/${s.owner}/${s.repo}/contents/products.json?ref=${encodeURIComponent(s.branch)}`);
+    catalog = JSON.parse(b64ToUtf8(file.content));
+    catalogSha = file.sha;
+    $("listCard").style.display = "";
+    $("storeCard").style.display = "";
+    $("fShipping").value = catalog.store?.shippingFee ?? 1000;
+    $("fFreeThreshold").value = catalog.store?.freeShippingThreshold ?? "";
+    renderCategoryNote();
+    renderList();
+    showStatus(`読み込みました（商品 ${catalog.products?.length || 0} 点）。商品を選ぶか、新しく追加してください。`);
+  } catch (e) {
+    showStatus(e.message + " owner / repo / ブランチ / PAT の権限（Contents: Read and write）を確認してください。", true);
+  }
+}
+
+function renderCategoryNote() {
+  $("categoryNote").textContent =
+    "現在のカテゴリ: " + (catalog.categories || []).map(c => `${c.label} (${c.id})`).join(" / ");
+}
+function renderList() {
+  $("productList").innerHTML = (catalog.products || []).map(p => `
+    <div class="product-row ${p.id === editingId ? "active" : ""}" onclick="editProduct('${esc(p.id)}')">
+      <img src="${esc(p.colors?.[0]?.image || "")}" alt="">
+      <div style="flex:1">
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">${esc((catalog.categories || []).find(c => c.id === p.category)?.label || p.category)} / ¥${Number(p.price).toLocaleString("ja-JP")} / 在庫 ${(p.sizes || []).reduce((s, x) => s + (x.stock || 0), 0)} 点</div>
+      </div>
+      <span class="badge ${p.published === false ? "off" : ""}">${p.published === false ? "非公開" : "公開中"}</span>
+    </div>`).join("") || '<p class="note">商品がまだありません。</p>';
+}
+
+function fillCategorySelect(selected) {
+  $("fCategory").innerHTML = (catalog.categories || [])
+    .map(c => `<option value="${esc(c.id)}" ${c.id === selected ? "selected" : ""}>${esc(c.label)}</option>`)
+    .join("");
+}
+function colorRowHtml(color = { name: "", image: "" }) {
+  return `
+  <div class="dynamic-row color-row">
+    <div><label>カラー名</label><input type="text" class="c-name" value="${esc(color.name)}" placeholder="例: ホワイト"></div>
+    <div><label>画像パス</label><input type="text" class="c-image" value="${esc(color.image)}" placeholder="images/xxx.png"></div>
+    <div><label>画像をアップロード</label><input type="file" accept="image/*" onchange="uploadImage(this)"></div>
+    <button class="btn sub small" onclick="this.closest('.color-row').remove()">削除</button>
+  </div>`;
+}
+function sizeRowHtml(size = { name: "", stock: 0 }) {
+  return `
+  <div class="dynamic-row size-row">
+    <div><label>サイズ名</label><input type="text" class="s-name" value="${esc(size.name)}" placeholder="例: M"></div>
+    <div><label>在庫数</label><input type="number" class="s-stock" min="0" step="1" value="${esc(size.stock)}"></div>
+    <button class="btn sub small" onclick="this.closest('.size-row').remove()">削除</button>
+  </div>`;
+}
+function addColorRow() { $("colorRows").insertAdjacentHTML("beforeend", colorRowHtml()); }
+function addSizeRow() { $("sizeRows").insertAdjacentHTML("beforeend", sizeRowHtml()); }
+
+function openEditor(product) {
+  editingId = product?.id || null;
+  $("editCard").style.display = "";
+  $("fName").value = product?.name || "";
+  $("fId").value = product?.id || "";
+  $("fId").disabled = !!product;
+  $("fPrice").value = product?.price ?? "";
+  $("fTag").value = product?.tag || "";
+  $("fDescription").value = product?.description || "";
+  $("fPublished").checked = product ? product.published !== false : true;
+  fillCategorySelect(product?.category || catalog.categories?.[0]?.id);
+  $("colorRows").innerHTML = (product?.colors?.length ? product.colors : [{ name: "ホワイト", image: "" }]).map(colorRowHtml).join("");
+  $("sizeRows").innerHTML = (product?.sizes?.length ? product.sizes : ["S", "M", "L", "XL"].map(n => ({ name: n, stock: 0 }))).map(sizeRowHtml).join("");
+  $("deleteBtn").style.display = product ? "" : "none";
+  renderList();
+  $("editCard").scrollIntoView({ behavior: "smooth" });
+}
+function editProduct(id) {
+  openEditor((catalog.products || []).find(p => p.id === id));
+}
+function newProduct() { openEditor(null); }
+
+async function uploadImage(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const s = settings();
+  const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "-");
+  const path = `images/${Date.now()}-${safeName}`;
+  try {
+    showStatus(`画像 ${file.name} をアップロードしています…`);
+    const buf = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < buf.length; i += 0x8000) {
+      binary += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    }
+    await gh(`/repos/${s.owner}/${s.repo}/contents/${path}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `商品画像を追加: ${path}`,
+        content: btoa(binary),
+        branch: s.branch,
+      }),
+    });
+    input.closest(".color-row").querySelector(".c-image").value = path;
+    showStatus(`画像をアップロードしました（${path}）。商品を保存するとサイトに反映されます。`);
+  } catch (e) {
+    showStatus("画像アップロードに失敗しました: " + e.message, true);
+  } finally {
+    input.value = "";
+  }
+}
+
+function readEditor() {
+  const id = $("fId").value.trim();
+  const name = $("fName").value.trim();
+  const price = Number($("fPrice").value);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error("商品IDは半角小文字英数字とハイフンで入力してください（例: hanabo-06-hoodie）。");
+  if (!name) throw new Error("商品名を入力してください。");
+  if (!Number.isInteger(price) || price <= 0) throw new Error("価格は1円以上の整数で入力してください。");
+  const colors = [...document.querySelectorAll(".color-row")].map(row => ({
+    name: row.querySelector(".c-name").value.trim(),
+    image: row.querySelector(".c-image").value.trim(),
+  })).filter(c => c.name);
+  if (!colors.length) throw new Error("カラーを1つ以上入力してください。");
+  if (colors.some(c => !c.image)) throw new Error("カラーごとに画像パスが必要です（アップロードするかパスを入力してください）。");
+  const sizes = [...document.querySelectorAll(".size-row")].map(row => ({
+    name: row.querySelector(".s-name").value.trim(),
+    stock: Number(row.querySelector(".s-stock").value),
+  })).filter(x => x.name);
+  if (!sizes.length) throw new Error("サイズを1つ以上入力してください。");
+  if (sizes.some(x => !Number.isInteger(x.stock) || x.stock < 0)) throw new Error("在庫数は0以上の整数で入力してください。");
+  return {
+    id, name,
+    category: $("fCategory").value,
+    price,
+    description: $("fDescription").value.trim(),
+    tag: $("fTag").value.trim(),
+    published: $("fPublished").checked,
+    colors, sizes,
+  };
+}
+
+async function writeCatalog(message) {
+  const s = settings();
+  const result = await gh(`/repos/${s.owner}/${s.repo}/contents/products.json`, {
+    method: "PUT",
+    body: JSON.stringify({
+      message,
+      content: utf8ToB64(JSON.stringify(catalog, null, 2) + "\n"),
+      sha: catalogSha,
+      branch: s.branch,
+    }),
+  });
+  catalogSha = result.content.sha;
+}
+
+async function saveProduct() {
+  let product;
+  try { product = readEditor(); } catch (e) { showStatus(e.message, true); return; }
+  const isNew = !editingId;
+  if (isNew && (catalog.products || []).some(p => p.id === product.id)) {
+    showStatus(`商品ID「${product.id}」はすでに使われています。別のIDにしてください。`, true);
+    return;
+  }
+  const backup = JSON.stringify(catalog);
+  if (isNew) catalog.products.push(product);
+  else catalog.products = catalog.products.map(p => (p.id === editingId ? product : p));
+  $("saveBtn").disabled = true;
+  try {
+    showStatus("保存しています…");
+    await writeCatalog(isNew ? `商品を追加: ${product.name}` : `商品を更新: ${product.name}`);
+    editingId = product.id;
+    $("fId").disabled = true;
+    $("deleteBtn").style.display = "";
+    renderList();
+    showStatus(`「${product.name}」を保存しました。Vercel の再デプロイ完了（1分ほど）でサイトに反映されます。`);
+  } catch (e) {
+    catalog = JSON.parse(backup);
+    showStatus("保存に失敗しました: " + e.message + "（他の人が同時に編集した場合は、再読み込みしてからやり直してください）", true);
+  } finally {
+    $("saveBtn").disabled = false;
+  }
+}
+
+async function deleteProduct() {
+  if (!editingId) return;
+  const product = (catalog.products || []).find(p => p.id === editingId);
+  if (!confirm(`「${product?.name}」を削除しますか？この操作は取り消せません（GitHub の履歴からは復元できます）。`)) return;
+  const backup = JSON.stringify(catalog);
+  catalog.products = catalog.products.filter(p => p.id !== editingId);
+  try {
+    await writeCatalog(`商品を削除: ${product?.name}`);
+    editingId = null;
+    $("editCard").style.display = "none";
+    renderList();
+    showStatus("削除しました。1分ほどでサイトに反映されます。");
+  } catch (e) {
+    catalog = JSON.parse(backup);
+    showStatus("削除に失敗しました: " + e.message, true);
+  }
+}
+
+function addCategory() {
+  const id = $("newCatId").value.trim();
+  const label = $("newCatLabel").value.trim();
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || !label) {
+    showStatus("カテゴリID（半角小文字英数字とハイフン）とカテゴリ名を入力してください。", true);
+    return;
+  }
+  if ((catalog.categories || []).some(c => c.id === id)) {
+    showStatus(`カテゴリID「${id}」はすでにあります。`, true);
+    return;
+  }
+  catalog.categories.push({ id, label });
+  dirtyCategories = true;
+  $("newCatId").value = "";
+  $("newCatLabel").value = "";
+  renderCategoryNote();
+  fillCategorySelect($("fCategory").value);
+  showStatus(`カテゴリ「${label}」を追加しました。「送料・カテゴリを保存する」で確定してください。`);
+}
+
+async function saveStoreSettings() {
+  const shipping = Number($("fShipping").value);
+  const thresholdRaw = $("fFreeThreshold").value.trim();
+  const threshold = thresholdRaw === "" ? null : Number(thresholdRaw);
+  if (!Number.isInteger(shipping) || shipping < 0) { showStatus("送料は0以上の整数で入力してください。", true); return; }
+  if (threshold !== null && (!Number.isInteger(threshold) || threshold <= 0)) { showStatus("送料無料の金額は1以上の整数か、空欄にしてください。", true); return; }
+  const backup = JSON.stringify(catalog);
+  catalog.store = { ...(catalog.store || {}), shippingFee: shipping, freeShippingThreshold: threshold };
+  try {
+    showStatus("保存しています…");
+    await writeCatalog("送料・カテゴリ設定を更新");
+    dirtyCategories = false;
+    renderList();
+    showStatus("送料・カテゴリ設定を保存しました。1分ほどでサイトに反映されます。");
+  } catch (e) {
+    catalog = JSON.parse(backup);
+    showStatus("保存に失敗しました: " + e.message, true);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+{
+  "categories": [
+    {
+      "id": "tshirt",
+      "label": "Tシャツ"
+    },
+    {
+      "id": "long-tshirt",
+      "label": "ロンT"
+    },
+    {
+      "id": "hoodie",
+      "label": "パーカー"
+    }
+  ],
+  "processedStripeSessions": [],
+  "products": [
+    {
+      "category": "tshirt",
+      "colors": [
+        {
+          "image": "surf.png",
+          "name": "ホワイト"
+        },
+        {
+          "image": "surf2.png",
+          "name": "ブラック"
+        }
+      ],
+      "description": "いつもの白Tに、ちょっとだけ遊び心を。",
+      "id": "hanabo-01-seed",
+      "name": "HANABO #01 - SEED",
+      "price": 3500,
+      "published": true,
+      "sizes": [
+        {
+          "name": "S",
+          "stock": 10
+        },
+        {
+          "name": "M",
+          "stock": 10
+        },
+        {
+          "name": "L",
+          "stock": 10
+        },
+        {
+          "name": "XL",
+          "stock": 10
+        }
+      ],
+      "tag": "NEW ARRIVAL"
+    },
+    {
+      "category": "tshirt",
+      "colors": [
+        {
+          "image": "B.png",
+          "name": "ホワイト"
+        },
+        {
+          "image": "B2.png",
+          "name": "ブラック"
+        }
+      ],
+      "description": "人生、だいたい波まかせ。",
+      "id": "hanabo-02-surf",
+      "name": "HANABO tee #2 - SURF",
+      "price": 3500,
+      "published": true,
+      "sizes": [
+        {
+          "name": "S",
+          "stock": 10
+        },
+        {
+          "name": "M",
+          "stock": 10
+        },
+        {
+          "name": "L",
+          "stock": 10
+        },
+        {
+          "name": "XL",
+          "stock": 10
+        }
+      ],
+      "tag": "NEW ARRIVAL"
+    },
+    {
+      "category": "tshirt",
+      "colors": [
+        {
+          "image": "C.png",
+          "name": "ホワイト"
+        },
+        {
+          "image": "C2.png",
+          "name": "ブラック"
+        }
+      ],
+      "description": "take it easy. 気楽に、いこう",
+      "id": "hanabo-03-float",
+      "name": "HANABO tee #3 - FLOAT",
+      "price": 3500,
+      "published": true,
+      "sizes": [
+        {
+          "name": "S",
+          "stock": 10
+        },
+        {
+          "name": "M",
+          "stock": 10
+        },
+        {
+          "name": "L",
+          "stock": 10
+        },
+        {
+          "name": "XL",
+          "stock": 10
+        }
+      ],
+      "tag": "NEW ARRIVAL"
+    },
+    {
+      "category": "tshirt",
+      "colors": [
+        {
+          "image": "D.png",
+          "name": "ホワイト"
+        },
+        {
+          "image": "D2.png",
+          "name": "ブラック"
+        }
+      ],
+      "description": "ゆらり、咲く",
+      "id": "hanabo-04-hula",
+      "name": "HANABO tee #4 - HULA",
+      "price": 3500,
+      "published": true,
+      "sizes": [
+        {
+          "name": "S",
+          "stock": 10
+        },
+        {
+          "name": "M",
+          "stock": 10
+        },
+        {
+          "name": "L",
+          "stock": 10
+        },
+        {
+          "name": "XL",
+          "stock": 10
+        }
+      ],
+      "tag": "NEW ARRIVAL"
+    },
+    {
+      "category": "tshirt",
+      "colors": [
+        {
+          "image": "E.png",
+          "name": "ホワイト"
+        },
+        {
+          "image": "E2.png",
+          "name": "ブラック"
+        }
+      ],
+      "description": "今日は、何もしないが予定",
+      "id": "hanabo-05-chill",
+      "name": "HANABO tee #5 - CHILL",
+      "price": 3500,
+      "published": true,
+      "sizes": [
+        {
+          "name": "S",
+          "stock": 10
+        },
+        {
+          "name": "M",
+          "stock": 10
+        },
+        {
+          "name": "L",
+          "stock": 10
+        },
+        {
+          "name": "XL",
+          "stock": 10
+        }
+      ],
+      "tag": "NEW ARRIVAL"
+    }
+  ],
+  "store": {
+    "currency": "jpy",
+    "freeShippingThreshold": null,
+    "name": "Schön!",
+    "shippingFee": 1000
+  }
+}

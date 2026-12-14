@@ -1,0 +1,9 @@
+{
+  "name": "schon-store",
+  "private": true,
+  "type": "module",
+  "description": "Schön! Official Online Store (Stripe Checkout / GitHub CMS)",
+  "engines": {
+    "node": ">=18"
+  }
+}

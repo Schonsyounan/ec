@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>ご注文ありがとうございます | Schön!</title>
+<style>
+:root{--cream:#f7f0df;--paper:#eee0bd;--brown:#6e4a2b;--deep:#2f2419;--line:rgba(110,74,43,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:var(--cream);color:var(--deep);letter-spacing:.02em;line-height:2}
+.header{height:72px;display:flex;align-items:center;padding:0 5vw;border-bottom:1px solid var(--line)}
+.logo{font-family:Georgia,serif;font-size:25px;font-weight:700;letter-spacing:-.04em;color:inherit;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:90px 5vw;text-align:center}
+.kicker{font-size:10px;letter-spacing:.24em;color:var(--brown);text-transform:uppercase;margin-bottom:14px}
+h1{font-family:Georgia,serif;font-size:38px;font-weight:400;margin-bottom:24px}
+p{font-size:13px;color:#5e4934}
+.link{display:inline-block;margin-top:38px;padding:14px 24px;border:1px solid var(--brown);color:inherit;text-decoration:none;font-size:11px;letter-spacing:.18em;transition:.25s}
+.link:hover{background:var(--brown);color:#fff}
+</style>
+</head>
+<body>
+<header class="header"><a class="logo" href="index.html">Schön!</a></header>
+<div class="wrap">
+  <div class="kicker">Thank you</div>
+  <h1>ご注文ありがとうございます</h1>
+  <p>
+    ご注文を受け付けました。<br>
+    コンビニ払いを選んだ方は、表示された支払い番号で期限内にお支払いください。<br>
+    入金確認後、発送の準備を進めます。
+  </p>
+  <a class="link" href="index.html#shop">SHOPへ戻る</a>
+</div>
+<script>
+  // 注文完了したのでカートを空にする
+  localStorage.removeItem("schonCart");
+</script>
+</body>
+</html>
