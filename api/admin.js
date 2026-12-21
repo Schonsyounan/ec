@@ -25,7 +25,7 @@ async function gh(path, options = {}) {
   return data;
 }
 
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "POST only" });
   if (!process.env.ADMIN_PASSWORD || !process.env.GITHUB_TOKEN) {
     return json(res, 500, { error: "管理画面の設定が未完了です（ADMIN_PASSWORD / GITHUB_TOKEN）" });
