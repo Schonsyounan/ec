@@ -61,23 +61,19 @@ textarea{min-height:74px;resize:vertical}
 
 <div class="wrap">
   <h1>商品投稿</h1>
-  <p class="lead">ここで保存すると GitHub の products.json が更新され、Vercel が自動で再デプロイします（反映まで1分ほど）。トークンはこのブラウザの localStorage にだけ保存され、送信先は api.github.com のみです。</p>
+  <p class="lead">ここで保存すると商品情報が更新され、サイトに自動で反映されます（1分ほど）。パスワードはこのブラウザにだけ保存されます。</p>
 
   <div class="status" id="status"></div>
 
   <section class="card">
-    <h2>1. GitHub 接続設定</h2>
+    <h2>1. ログイン</h2>
     <div class="grid">
-      <div><label>GitHub ユーザー名 / Organization（owner）</label><input type="text" id="ghOwner" placeholder="例: schon-aus" autocomplete="off"></div>
-      <div><label>リポジトリ名（repo）</label><input type="text" id="ghRepo" placeholder="例: schon-store" autocomplete="off"></div>
-      <div><label>ブランチ</label><input type="text" id="ghBranch" placeholder="main" autocomplete="off"></div>
-      <div><label>Fine-grained PAT（Contents: Read and write）</label><input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off"></div>
+      <div><label>管理パスワード</label><input type="password" id="adminPassword" placeholder="パスワード" autocomplete="current-password"></div>
     </div>
     <div class="row mt">
-      <button class="btn" onclick="connectAndLoad()">接続して商品を読み込む</button>
-      <button class="btn sub" onclick="forgetSettings()">保存した設定を消す</button>
+      <button class="btn" onclick="connectAndLoad()">ログインして商品を読み込む</button>
+      <button class="btn sub" onclick="forgetSettings()">保存したパスワードを消す</button>
     </div>
-    <p class="note mt">PAT の発行手順は README.md の「管理画面用の GitHub PAT 発行手順」を参照してください。共有パソコンでは使用後に「保存した設定を消す」を押してください。</p>
   </section>
 
   <section class="card" id="listCard" style="display:none">
@@ -151,64 +147,37 @@ function showStatus(message, isError = false) {
   el.className = "status show" + (isError ? " error" : "");
   el.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
-function settings() {
-  return {
-    owner: $("ghOwner").value.trim(),
-    repo: $("ghRepo").value.trim(),
-    branch: $("ghBranch").value.trim() || "main",
-    token: $("ghToken").value.trim(),
-  };
-}
-function persistSettings() {
-  localStorage.setItem("schonAdminSettings", JSON.stringify(settings()));
-}
+function adminPassword() { return $("adminPassword").value; }
+function persistSettings() { localStorage.setItem("schonAdminPassword", adminPassword()); }
 function forgetSettings() {
-  localStorage.removeItem("schonAdminSettings");
-  $("ghToken").value = "";
-  showStatus("保存していた設定（トークン含む）をこのブラウザから消しました。");
+  localStorage.removeItem("schonAdminPassword");
+  $("adminPassword").value = "";
+  showStatus("保存していたパスワードをこのブラウザから消しました。");
 }
 (function restoreSettings() {
-  try {
-    const s = JSON.parse(localStorage.getItem("schonAdminSettings") || "{}");
-    if (s.owner) $("ghOwner").value = s.owner;
-    if (s.repo) $("ghRepo").value = s.repo;
-    if (s.branch) $("ghBranch").value = s.branch;
-    if (s.token) $("ghToken").value = s.token;
-  } catch {}
+  const saved = localStorage.getItem("schonAdminPassword");
+  if (saved) $("adminPassword").value = saved;
 })();
-
-async function gh(path, options = {}) {
-  const { token } = settings();
-  const res = await fetch(`https://api.github.com${path}`, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-    },
+async function adminApi(payload) {
+  const res = await fetch("/api/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: adminPassword(), ...payload }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(`GitHub API エラー (${res.status}): ${data.message || "不明なエラー"}`);
-  }
+  if (!res.ok) throw new Error(data.error || `エラー (${res.status})`);
   return data;
 }
-const b64ToUtf8 = b64 => decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
-const utf8ToB64 = str => btoa(unescape(encodeURIComponent(str)));
+
 
 async function connectAndLoad() {
-  const s = settings();
-  if (!s.owner || !s.repo || !s.token) {
-    showStatus("owner / repo / PAT をすべて入力してください。", true);
-    return;
-  }
+  if (!adminPassword()) { showStatus("パスワードを入力してください。", true); return; }
   persistSettings();
   try {
-    showStatus("GitHub から products.json を読み込んでいます…");
-    const file = await gh(`/repos/${s.owner}/${s.repo}/contents/products.json?ref=${encodeURIComponent(s.branch)}`);
-    catalog = JSON.parse(b64ToUtf8(file.content));
-    catalogSha = file.sha;
+    showStatus("商品を読み込んでいます…");
+    const data = await adminApi({ action: "load" });
+    catalog = data.catalog;
+    catalogSha = data.sha;
     $("listCard").style.display = "";
     $("storeCard").style.display = "";
     $("fShipping").value = catalog.store?.shippingFee ?? 1000;
@@ -217,7 +186,7 @@ async function connectAndLoad() {
     renderList();
     showStatus(`読み込みました（商品 ${catalog.products?.length || 0} 点）。商品を選ぶか、新しく追加してください。`);
   } catch (e) {
-    showStatus(e.message + " owner / repo / ブランチ / PAT の権限（Contents: Read and write）を確認してください。", true);
+    showStatus(e.message, true);
   }
 }
 
@@ -287,7 +256,6 @@ function newProduct() { openEditor(null); }
 async function uploadImage(input) {
   const file = input.files?.[0];
   if (!file) return;
-  const s = settings();
   const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "-");
   const path = `images/${Date.now()}-${safeName}`;
   try {
@@ -297,14 +265,7 @@ async function uploadImage(input) {
     for (let i = 0; i < buf.length; i += 0x8000) {
       binary += String.fromCharCode(...buf.subarray(i, i + 0x8000));
     }
-    await gh(`/repos/${s.owner}/${s.repo}/contents/${path}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        message: `商品画像を追加: ${path}`,
-        content: btoa(binary),
-        branch: s.branch,
-      }),
-    });
+    await adminApi({ action: "upload", path, content: btoa(binary) });
     input.closest(".color-row").querySelector(".c-image").value = path;
     showStatus(`画像をアップロードしました（${path}）。商品を保存するとサイトに反映されます。`);
   } catch (e) {
@@ -345,17 +306,8 @@ function readEditor() {
 }
 
 async function writeCatalog(message) {
-  const s = settings();
-  const result = await gh(`/repos/${s.owner}/${s.repo}/contents/products.json`, {
-    method: "PUT",
-    body: JSON.stringify({
-      message,
-      content: utf8ToB64(JSON.stringify(catalog, null, 2) + "\n"),
-      sha: catalogSha,
-      branch: s.branch,
-    }),
-  });
-  catalogSha = result.content.sha;
+  const result = await adminApi({ action: "save", message, catalog, sha: catalogSha });
+  catalogSha = result.sha;
 }
 
 async function saveProduct() {
